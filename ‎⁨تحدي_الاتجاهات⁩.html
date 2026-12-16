@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body style="margin:0">
+<title>تحدي الاتجاهات</title>
+<meta name="claude:search" content="لعبة تدريبية بالعربية للكشافة وقادة الوحدات الكشفية تعمل من الجوال. عشرة أسئلة قصيرة عن قراءة البوصلة، وتحديد الاتجاه بالشمس، وتتبع مسار على خريطة شبكية، وتدوير البوصلة إلى زاوية مطلوبة. لكل سؤال مؤقت ونقاط ورتبة في النهاية. تشبه تطبيقات الاختبارات السريعة.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  /* layout: one narrow phone column, header strip + one question card + feedback; brand: Ministry of Education palette */
+  --bg:#F2F6FA; --surface:#FFFFFF; --fg:#1D2739; --muted:#566377; --line:#D5DEE9;
+  --tint:#E6EEF7; --blue:#3C6C9E; --accent:#2D8556; --fill:#4BA46E; --on-fill:#0F1726;
+  --good:#1D7F4D; --good-bg:#E1F3E8; --bad:#B03A2E; --bad-bg:#FBE7E4; --sun:#C9A66B;
+  --font:'thmanyah sans','IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1726; --surface:#192640; --fg:#EAF0F8; --muted:#A3AFC2; --line:#2C3A56;
+  --tint:#22314E; --blue:#8DB5E3; --accent:#6FD19A; --fill:#4BA46E; --on-fill:#0F1726;
+  --good:#6FD19A; --good-bg:#1B3A30; --bad:#F29C90; --bad-bg:#40222A; --sun:#D9BB82; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1726; --surface:#192640; --fg:#EAF0F8; --muted:#A3AFC2; --line:#2C3A56;
+  --tint:#22314E; --blue:#8DB5E3; --accent:#6FD19A; --fill:#4BA46E; --on-fill:#0F1726;
+  --good:#6FD19A; --good-bg:#1B3A30; --bad:#F29C90; --bad-bg:#40222A; --sun:#D9BB82; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:16px;line-height:1.5;
+  padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#app{max-width:520px;margin-inline:auto;display:flex;flex-direction:column;gap:14px}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.top b{color:var(--fg);font-weight:600}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--fill);transform-origin:right;transition:width .1s linear}
+.bar.low i{background:var(--bad)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.tag{align-self:flex-start;font-size:13px;font-weight:600;color:var(--blue);background:var(--tint);padding:3px 10px;border-radius:99px}
+.q{font-size:20px;font-weight:600;line-height:1.5;text-wrap:balance}
+.vis{display:flex;justify-content:center}
+.vis svg{width:min(100%,280px);height:auto;display:block;direction:ltr}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{min-height:56px;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--surface);font-weight:600;font-size:17px}
+.opt:hover{border-color:var(--blue)}
+.opt.good{border-color:var(--good);background:var(--good-bg);color:var(--good)}
+.opt.bad{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.opt:disabled{cursor:default}
+.btn{min-height:52px;border:0;border-radius:14px;background:var(--fill);color:var(--on-fill);font-weight:700;font-size:18px;padding:10px 20px}
+.btn.ghost{background:var(--tint);color:var(--fg)}
+.fb{border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.fb.good{background:var(--good-bg);color:var(--good)}
+.fb.bad{background:var(--bad-bg);color:var(--bad)}
+.fb strong{font-size:17px}
+.fb span{color:var(--fg);font-size:15px}
+.dial{display:flex;flex-direction:column;gap:10px;align-items:center}
+.dial input{width:100%;accent-color:var(--fill)}
+.deg{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent)}
+.hero{display:flex;flex-direction:column;gap:12px}
+.hero h1{font-size:32px;line-height:1.25;text-wrap:balance}
+.hero p{color:var(--muted)}
+.list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.list li{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.list b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--tint);color:var(--blue);display:grid;place-items:center;font-size:14px}
+.score{font-size:56px;font-weight:700;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.rank{font-size:24px;font-weight:700}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--tint);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--muted)}
+.stat b{display:block;font-size:20px;color:var(--fg)}
+svg text{font-family:var(--font)}
+.modes{display:grid;gap:10px}
+.btn small{display:block;font-weight:500;font-size:13px;opacity:.85}
+.btn.alt{background:var(--tint);color:var(--fg);border:2px solid var(--blue)}
+.key{display:grid;gap:4px;font-size:14px;font-variant-numeric:tabular-nums}
+.key.k7{grid-template-columns:repeat(7,1fr)}
+.key span{background:var(--tint);border-radius:8px;padding:3px 0;text-align:center;line-height:1.25}
+.key b{display:block;font-size:17px;color:var(--fg)}
+.key.k7 span{color:var(--muted)}
+table.poly{border-collapse:collapse;margin-inline:auto;font-size:17px;text-align:center}
+table.poly td,table.poly th{border:1px solid var(--line);width:40px;height:36px}
+table.poly th{background:var(--tint);color:var(--muted);font-weight:600;font-size:14px}
+.coded{direction:rtl;text-align:center;font-size:22px;font-weight:700;background:var(--tint);border-radius:12px;padding:12px;word-break:break-word}
+.note{font-size:13px;color:var(--muted)}
+.field{display:flex;gap:8px}
+.field input{flex:1;min-width:0;font:inherit;font-size:18px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--fg)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;font-size:14px;color:var(--muted)}
+.legend span{background:var(--tint);border-radius:8px;padding:2px 8px}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+
+<div id="app" dir="rtl" lang="ar"></div>
+
+<script>
+const AR='٠١٢٣٤٥٦٧٨٩';
+const ar=n=>String(n).replace(/\d/g,d=>AR[d]);
+const deg=d=>'<bdi dir="ltr">'+ar(d)+'°</bdi>';
+const DIRS=[{n:'الشمال',d:0},{n:'الشمال الشرقي',d:45},{n:'الشرق',d:90},{n:'الجنوب الشرقي',d:135},{n:'الجنوب',d:180},{n:'الجنوب الغربي',d:225},{n:'الغرب',d:270},{n:'الشمال الغربي',d:315}];
+const nm=d=>DIRS.find(x=>x.d===((d%360)+360)%360).n;
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+let TOTAL=10;
+let S;
+
+/* ---------- drawing ---------- */
+function compassSVG(needle,id){
+  let t='';
+  for(let i=0;i<16;i++){const a=i*22.5*Math.PI/180,long=i%4===0,r1=long?86:91,r2=100;
+    t+=`<line x1="${120+r1*Math.sin(a)}" y1="${120-r1*Math.cos(a)}" x2="${120+r2*Math.sin(a)}" y2="${120-r2*Math.cos(a)}" stroke="var(--fg)" stroke-width="${long?3:1.5}"/>`}
+  const L=[['ش',120,66],['ق',174,128],['ج',120,194],['غ',66,128]].map(([c,x,y])=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="22" font-weight="700" fill="var(--fg)">${c}</text>`).join('');
+  return `<svg viewBox="0 0 240 240" role="img" aria-label="بوصلة"><circle cx="120" cy="120" r="108" fill="var(--surface)" stroke="var(--fg)" stroke-width="3"/><circle cx="120" cy="120" r="72" fill="none" stroke="var(--line)" stroke-width="1.5"/>${t}${L}
+  <g id="${id||'nd'}" style="transform-origin:120px 120px;transform:rotate(${needle}deg)"><polygon points="120,28 131,120 109,120" fill="var(--fill)"/><polygon points="120,212 131,120 109,120" fill="var(--fg)"/></g><circle cx="120" cy="120" r="7" fill="var(--surface)" stroke="var(--fg)" stroke-width="2.5"/></svg>`;
+}
+function sunSVG(label){
+  let r='';for(let i=0;i<12;i++){const a=i*30*Math.PI/180;r+=`<line x1="${120+40*Math.sin(a)}" y1="${64-40*Math.cos(a)}" x2="${120+54*Math.sin(a)}" y2="${64-54*Math.cos(a)}" stroke="var(--sun)" stroke-width="5" stroke-linecap="round"/>`}
+  return `<svg viewBox="0 0 240 172" role="img" aria-label="الشمس"><circle cx="120" cy="64" r="30" fill="var(--sun)"/>${r}<text x="120" y="160" text-anchor="middle" font-size="26" font-weight="700" fill="var(--fg)">${label}</text></svg>`;
+}
+const N=6,C=44,OY=30;
+function gridSVG(q,res){
+  let s=`<svg viewBox="0 0 ${N*C} ${N*C+OY}" role="img" aria-label="خريطة شبكية"><text x="${N*C-2}" y="20" text-anchor="end" font-size="15" font-weight="700" fill="var(--blue)">الشمال ↑</text><text x="2" y="20" font-size="13" fill="var(--muted)">كل خانة ١٠ خطوات</text>`;
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+    let f='var(--surface)';
+    if(res){if(c===q.t[0]&&r===q.t[1])f='var(--good-bg)';else if(res.pick&&c===res.pick[0]&&r===res.pick[1])f='var(--bad-bg)'}
+    s+=`<rect data-c="${c}" data-r="${r}" x="${c*C+1}" y="${r*C+OY+1}" width="${C-2}" height="${C-2}" rx="6" fill="${f}" stroke="var(--line)" stroke-width="1.5" style="cursor:pointer"/>`}
+  const cx=(c)=>c*C+C/2,cy=(r)=>r*C+OY+C/2;
+  if(res){s+=`<polyline points="${q.path.map(p=>cx(p[0])+','+cy(p[1])).join(' ')}" fill="none" stroke="var(--blue)" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>`;
+    s+=`<text x="${cx(q.t[0])}" y="${cy(q.t[1])+8}" text-anchor="middle" font-size="22" font-weight="700" fill="var(--good)" pointer-events="none">✕</text>`}
+  s+=`<circle cx="${cx(q.s[0])}" cy="${cy(q.s[1])}" r="13" fill="var(--fill)" pointer-events="none"/><text x="${cx(q.s[0])}" y="${cy(q.s[1])+6}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--on-fill)" pointer-events="none">ب</text></svg>`;
+  return s;
+}
+
+/* ---------- question builders ---------- */
+function opts4(correctName){
+  const others=shuffle(DIRS.map(x=>x.n).filter(x=>x!==correctName)).slice(0,3);
+  return shuffle([correctName,...others]);
+}
+function qCompass(){
+  const d=DIRS[rnd(8)];
+  return {kind:'choice',tag:'قراءة البوصلة',prompt:'ما الاتجاه الذي يشير إليه السهم الأخضر؟',vis:compassSVG(d.d),options:opts4(d.n),answer:d.n,time:15,
+    explain:`السهم الأخضر يشير إلى ${d.n} (${deg(d.d)}) والحروف على البوصلة: ش شمال، ق شرق، ج جنوب، غ غرب.`};
+}
+const SUN=[{t:'٦ صباحاً',d:90},{t:'٩ صباحاً',d:135},{t:'١٢ ظهراً',d:180},{t:'٣ عصراً',d:225},{t:'٦ مساءً',d:270}];
+function qSun(){
+  const s=SUN[rnd(5)],face=Math.random()<.6,ans=face?s.d:(s.d+180)%360;
+  return {kind:'choice',tag:'الشمس دليلك',prompt:`الساعة ${s.t}، وأنت ${face?'تواجه الشمس':'تعطي ظهرك للشمس'}. إلى أي اتجاه تنظر؟`,vis:sunSVG(s.t),options:opts4(nm(ans)),answer:nm(ans),time:20,
+    explain:`الشمس تشرق من الشرق وتغيب في الغرب. في الساعة ${s.t} تكون جهة ${nm(s.d)}${face?'':`، وأنت تعطيها ظهرك فتنظر نحو ${nm(ans)}`}.`};
+}
+const MV=[{n:'شمالاً',dx:0,dy:-1},{n:'جنوباً',dx:0,dy:1},{n:'شرقاً',dx:1,dy:0},{n:'غرباً',dx:-1,dy:0},
+  {n:'نحو الشمال الشرقي',dx:1,dy:-1},{n:'نحو الجنوب الشرقي',dx:1,dy:1},{n:'نحو الجنوب الغربي',dx:-1,dy:1},{n:'نحو الشمال الغربي',dx:-1,dy:-1}];
+const cellsTxt=k=>k===1?'خانة واحدة':k===2?'خانتين':ar(k)+' خانات';
+function qGrid(diag){
+  for(let tries=0;tries<500;tries++){
+    const s=[rnd(N),rnd(N)],steps=[],path=[s.slice()];let p=s.slice(),ok=true;
+    const cnt=diag?2:3;
+    for(let i=0;i<cnt;i++){
+      const pool=diag&&i===0?MV.slice(4):MV.slice(0,4);const m=pool[rnd(pool.length)],k=1+rnd(3);
+      const nx=p[0]+m.dx*k,ny=p[1]+m.dy*k;
+      if(nx<0||ny<0||nx>=N||ny>=N){ok=false;break}
+      if(steps.length&&steps[steps.length-1].m===m){ok=false;break}
+      steps.push({m,k});p=[nx,ny];path.push(p.slice());
+    }
+    if(!ok||(p[0]===s[0]&&p[1]===s[1]))continue;
+    const txt=steps.map((x,i)=>(i===0?'اتجه ':'ثم ')+x.m.n+' '+cellsTxt(x.k)).join('، ');
+    return {kind:'grid',tag:diag?'مسار بالاتجاهات الفرعية':'اتبع المسار',prompt:txt+'. أين تصل؟ اضغط الخانة.',s,t:p,path,time:30,
+      explain:`نقطة الانطلاق (ب) ثم: ${txt}. الشمال إلى الأعلى دائماً.`};
+  }
+}
+const TARGETS=[0,45,90,135,180,225,270,315];
+function qDial(){
+  const d=TARGETS[rnd(8)];
+  return {kind:'dial',tag:'أدر البوصلة',prompt:`أدر السهم حتى يشير إلى ${nm(d)} (${deg(d)}) ثم اضغط تأكيد.`,target:d,time:30,
+    explain:`${nm(d)} يساوي ${deg(d)} ، والدائرة كاملة ${deg(360)}، والشمال هو الصفر.`};
+}
+/* ---------- ciphers ---------- */
+const ALPHA=Array.from('ابتثجحخدذرزسشصضطظعغفقكلمنهوي');
+const normA=t=>t.replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[٠-٩]/g,d=>AR.indexOf(d)).replace(/[\s\u200e\u200f]+/g,' ').trim();
+const ix=ch=>ALPHA.indexOf(ch);
+const encNum=t=>normA(t).split(' ').map(w=>Array.from(w).map(c=>ar(ix(c)+1)).join('-')).join('  /  ');
+const encCae=t=>normA(t).split(' ').map(w=>Array.from(w).map(c=>ix(c)<0?ar(c):ALPHA[(ix(c)+3)%28]).join('')).join(' ');
+const encPoly=t=>normA(t).split(' ').map(w=>Array.from(w).map(c=>{const i=ix(c);return ar(Math.floor(i/6)+1)+ar(i%6+1)}).join(' ')).join('  /  ');
+const keyNum=()=>`<div class="key k7">${ALPHA.map((c,i)=>`<span><b>${c}</b>${ar(i+1)}</span>`).join('')}</div>`;
+const keyCae=()=>`<div class="key k7">${ALPHA.map((c,i)=>`<span><b>${ALPHA[(i+3)%28]}</b>${c}</span>`).join('')}</div><p class="note">الحرف الكبير هو المشفّر، وتحته الحرف الأصلي. الأرقام تبقى كما هي.</p>`;
+const keyPoly=()=>{let r='<table class="poly"><tr><th></th>'+[1,2,3,4,5,6].map(c=>`<th>${ar(c)}</th>`).join('')+'</tr>';for(let i=0;i<5;i++){r+=`<tr><th>${ar(i+1)}</th>`;for(let j=0;j<6;j++)r+=`<td>${ALPHA[i*6+j]||''}</td>`;r+='</tr>'}return r+'</table><p class="note">كل حرف رقمان: رقم الصف ثم رقم العمود.</p>'};
+const P1=['كن مستعدا','الشمال اولا','اعرف طريقك','سر مع طليعتك'];
+const P2=['سر شرقا 40 مترا','اتجه شمالا 30 مترا','اعبر الوادي بحذر'];
+const P3=['ابحث خلف التل','الكنز تحت الشجرة','عد إلى نقطة الانطلاق'];
+function qText(n){
+  const T=[null,
+   {tag:'شفرة الأرقام',pool:P1,enc:encNum,key:keyNum,how:'كل رقم هو ترتيب الحرف في الأبجدية (أ=١ ... ي=٢٨).',cls:'ar'},
+   {tag:'شفرة قيصر',pool:P2,enc:encCae,key:keyCae,how:'كل حرف مُزاح ٣ مواضع إلى الأمام، فنرجع ٣ حروف لنحصل على الأصل.',cls:'ar'},
+   {tag:'مربع الإحداثيات',pool:P3,enc:encPoly,key:keyPoly,how:'كل حرف يُقرأ من الجدول: رقم الصف ثم رقم العمود.',cls:'ar'}][n];
+  const m=T.pool[rnd(T.pool.length)];
+  return {kind:'text',tag:T.tag,prompt:'فكّ الرسالة المشفّرة واكتب نصها.',coded:T.enc(m),key:T.key(),plain:m,time:90,explain:`الرسالة: «${m}». ${T.how}`};
+}
+const ARW={'0,-1':'↑','1,-1':'↗','1,0':'→','1,1':'↘','0,1':'↓','-1,1':'↙','-1,0':'←','-1,-1':'↖'};
+function qArrows(){
+  for(let tries=0;tries<500;tries++){
+    const s=[rnd(N),rnd(N)],steps=[],path=[s.slice()];let p=s.slice(),ok=true;
+    for(let i=0;i<3;i++){const m=MV[i===2?4+rnd(4):rnd(4)],k=1+rnd(3),nx=p[0]+m.dx*k,ny=p[1]+m.dy*k;
+      if(nx<0||ny<0||nx>=N||ny>=N||(steps.length&&steps[steps.length-1].m===m)){ok=false;break}
+      steps.push({m,k});p=[nx,ny];path.push(p.slice())}
+    if(!ok)continue;
+    const code=steps.map(x=>`<bdi dir="ltr">${ARW[x.m.dx+','+x.m.dy]} ${ar(x.k)}</bdi>`).join('  ');
+    const words=steps.map(x=>x.m.n+' '+cellsTxt(x.k)).join('، ');
+    return {kind:'grid',tag:'شفرة الأسهم',prompt:'فكّ شفرة الأسهم من نقطة الانطلاق (ب): '+code+'. اضغط الخانة التي تصل إليها.',
+      extra:'<div class="legend"><span>↑ شمال</span><span>↗ شمال شرق</span><span>→ شرق</span><span>↘ جنوب شرق</span><span>↓ جنوب</span><span>↙ جنوب غرب</span><span>← غرب</span><span>↖ شمال غرب</span></div><p class="note">الرقم بعد السهم هو عدد الخانات.</p>',
+      s,t:p,path,time:60,explain:`الشفرة تعني: ${words}.`};
+  }
+}
+function buildCipher(){return [qText(1),qText(2),qText(3),qArrows()]}
+function build(){return [qCompass(),qCompass(),qCompass(),qSun(),qSun(),qSun(),qGrid(false),qGrid(true),qDial(),qDial()]}
+
+/* ---------- flow ---------- */
+const app=document.getElementById('app');
+function best(m){try{return +localStorage.getItem('dirgame-best-'+m)||0}catch(e){return 0}}
+function saveBest(m,v){try{localStorage.setItem('dirgame-best-'+m,String(v))}catch(e){}}
+
+function begin(mode){S={mode,qs:mode==='c'?buildCipher():build(),i:0,score:0,ok:0,miss:{},t0:0,left:0,locked:false,timer:null};TOTAL=S.qs.length;show()}
+function start(){
+  const b=best('q'),c=best('c');
+  app.innerHTML=`<div class="card hero"><span class="tag">جلسة الاتجاهات وتحديد المسارات</span><h1>تحدي الاتجاهات</h1>
+  <p>اختر نوع التحدي. في كل سؤال مؤقت، وكلما أجبت أسرع زادت نقاطك، وبعد كل إجابة تعرف السبب.</p>
+  <div class="modes"><button class="btn" id="mq">تحدي الأسئلة<small>١٠ أسئلة: بوصلة، شمس، مسار، زوايا${b?' · أفضل نتيجة '+ar(b):''}</small></button>
+  <button class="btn alt" id="mc">تحدي الشفرات<small>٤ رسائل مشفّرة تفكّها بنفسك${c?' · أفضل نتيجة '+ar(c):''}</small></button></div></div>`;
+  document.getElementById('mq').onclick=()=>begin('q');document.getElementById('mc').onclick=()=>begin('c');
+}
+function show(){
+  const q=S.qs[S.i];S.locked=false;S.left=q.time;S.t0=Date.now();
+  let body='';
+  if(q.kind==='choice')body=`<div class="vis">${q.vis}</div><div class="opts">${q.options.map((o,k)=>`<button class="opt" data-k="${k}">${o}</button>`).join('')}</div>`;
+  if(q.kind==='grid')body=`<div class="vis" id="gv">${gridSVG(q)}</div>${q.extra||''}`;
+  if(q.kind==='text')body=`${q.key}<div class="coded ${'ar'}">${q.coded}</div><div class="field"><input id="ans" type="text" dir="rtl" autocomplete="off" autocapitalize="off" placeholder="اكتب الرسالة هنا" aria-label="الرسالة"><button class="btn" id="chk">تحقق</button></div>`;
+  if(q.kind==='dial')body=`<div class="dial"><div class="vis" id="dv">${compassSVG(0,'nd')}</div><div class="deg" id="dg">${deg(0)}</div><input type="range" id="rg" min="0" max="359" value="0" aria-label="زاوية السهم"><button class="btn" id="ok">تأكيد</button></div>`;
+  app.innerHTML=`<div class="top"><span>السؤال <b>${ar(S.i+1)}</b> من ${ar(TOTAL)}</span><span>النقاط <b id="sc">${ar(S.score)}</b></span></div><div class="bar" id="bar"><i></i></div>
+  <div class="card"><span class="tag">${q.tag}</span><h2 class="q">${q.prompt}</h2>${body}<div id="fb" aria-live="polite"></div></div>`;
+  if(q.kind==='choice')app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(q.options[+b.dataset.k]===q.answer,{k:+b.dataset.k}));
+  if(q.kind==='grid')app.querySelector('#gv').onclick=e=>{const r=e.target.closest('rect[data-c]');if(!r||S.locked)return;const pick=[+r.dataset.c,+r.dataset.r];answer(pick[0]===q.t[0]&&pick[1]===q.t[1],{pick})};
+  if(q.kind==='dial')wireDial(q);
+  if(q.kind==='text'){const inp=document.getElementById('ans'),go=document.getElementById('chk');q.tries=0;
+    const check=()=>{if(S.locked)return;if(normA(inp.value)===normA(q.plain))answer(true,{});else{q.tries++;if(q.tries>=2)answer(false,{});else{document.getElementById('fb').innerHTML='<div class="fb bad"><strong>ليست صحيحة بعد</strong><span>راجع الجدول وحاول مرة أخيرة.</span></div>';inp.focus()}}};
+    go.onclick=check;inp.onkeydown=e=>{if(e.key==='Enter')check()}}
+  clearInterval(S.timer);
+  S.timer=setInterval(()=>{S.left=q.time-(Date.now()-S.t0)/1000;const bar=document.getElementById('bar');
+    if(!bar)return;bar.firstElementChild.style.width=Math.max(0,S.left/q.time*100)+'%';bar.classList.toggle('low',S.left<5);
+    if(S.left<=0&&!S.locked)answer(false,{timeout:true})},100);
+}
+function wireDial(q){
+  const rg=document.getElementById('rg'),nd=()=>document.getElementById('nd'),dg=document.getElementById('dg'),dv=document.getElementById('dv');
+  const set=v=>{v=((Math.round(v)%360)+360)%360;rg.value=v;nd().style.transform=`rotate(${v}deg)`;dg.innerHTML=deg(v)};
+  rg.oninput=()=>set(+rg.value);
+  const move=e=>{if(S.locked)return;const r=dv.querySelector('svg').getBoundingClientRect();
+    set(Math.atan2(e.clientX-(r.left+r.width/2),-(e.clientY-(r.top+r.height/2)))*180/Math.PI)};
+  dv.style.touchAction='none';
+  dv.onpointerdown=e=>{dv.setPointerCapture(e.pointerId);move(e);dv.onpointermove=move};
+  dv.onpointerup=()=>{dv.onpointermove=null};
+  document.getElementById('ok').onclick=()=>{const v=+rg.value,d=Math.abs(((v-q.target+540)%360)-180);answer(d<=12,{v})};
+}
+function answer(correct,info){
+  if(S.locked)return;S.locked=true;clearInterval(S.timer);
+  const q=S.qs[S.i];let gain=0;
+  if(correct){gain=100+Math.round(Math.max(0,S.left)/q.time*50);S.score+=gain;S.ok++}else S.miss[q.tag]=(S.miss[q.tag]||0)+1;
+  const sc=document.getElementById('sc');if(sc)sc.textContent=ar(S.score);
+  if(q.kind==='choice')app.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;if(q.options[k]===q.answer)b.classList.add('good');else if(info.k===k)b.classList.add('bad')});
+  if(q.kind==='grid')document.getElementById('gv').innerHTML=gridSVG(q,{pick:info.pick});
+  if(q.kind==='text'){document.getElementById('ans').disabled=true;document.getElementById('chk').hidden=true}
+  if(q.kind==='dial'){document.getElementById('rg').disabled=true;document.getElementById('ok').hidden=true}
+  const last=S.i===TOTAL-1;
+  document.getElementById('fb').innerHTML=`<div class="fb ${correct?'good':'bad'}"><strong>${correct?'إجابة صحيحة، +'+ar(gain):(info.timeout?'انتهى الوقت':'ليست الإجابة الصحيحة')}</strong><span>${q.explain}</span><button class="btn" id="nx">${last?'اعرض النتيجة':'السؤال التالي'}</button></div>`;
+  const nx=document.getElementById('nx');nx.onclick=()=>{S.i++;last?finish():show()};nx.focus({preventScroll:false});
+}
+const TIPS={'شفرة الأرقام':'راجع ترتيب الحروف الأبجدية.','شفرة قيصر':'ارجع ٣ حروف لكل حرف مشفّر.','مربع الإحداثيات':'اقرأ رقم الصف ثم رقم العمود.','شفرة الأسهم':'تتبع الأسهم خانة بخانة، والشمال إلى الأعلى.','قراءة البوصلة':'راجع الاتجاهات الثمانية وزواياها.','الشمس دليلك':'راجع جدول موقع الشمس بحسب الساعة.','اتبع المسار':'تدرب على عدّ الخانات واتجاه الشمال إلى الأعلى.','مسار بالاتجاهات الفرعية':'تدرب على الاتجاهات القطرية.','أدر البوصلة':'راجع زوايا الاتجاهات: شرق ٩٠° وجنوب ١٨٠° وغرب ٢٧٠°.'};
+function finish(){
+  const m=S.mode,sc=S.score,b=best(m),ratio=sc/(TOTAL*150);if(sc>b)saveBest(m,sc);
+  const rank=m==='c'?(ratio>=.75?'كاسر الشفرات':ratio>=.45?'ضابط الاتصال':'مرسال مبتدئ'):(ratio>=.8?'بوصلة اليوم':ratio>=.55?'دليل الطليعة':ratio>=.3?'كشاف متقدم':'كشاف مبتدئ');
+  const worst=Object.entries(S.miss).sort((a,b)=>b[1]-a[1])[0];
+  app.innerHTML=`<div class="card hero"><span class="tag">انتهى التحدي</span><div class="score">${ar(sc)}</div><div class="rank">${rank}</div>
+  <div class="stats"><div class="stat">إجابات صحيحة<b>${ar(S.ok)} من ${ar(TOTAL)}</b></div><div class="stat">أفضل نتيجة<b>${ar(Math.max(sc,b))}</b></div></div>
+  ${worst?`<p>أكثر ما أخطأت فيه: <b>${worst[0]}</b>. ${TIPS[worst[0]]||''}</p>`:'<p>لم تخطئ في أي سؤال. أحسنت!</p>'}
+  <p>قارن نتيجتك بزملائك في القاعة: صاحب أعلى نتيجة يصبح «بوصلة اليوم».</p>
+  <button class="btn" id="again">العب مرة أخرى</button></div>`;
+  document.getElementById('again').onclick=start;
+}
+start();
+</script>
+
+</body></html>
